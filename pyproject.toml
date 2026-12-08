@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-mini-agent"
+version = "0.1.0"
+description = "A minimal AI coding agent built from scratch inspired by mini-swe-agent"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.0",       # 配置校验与序列化
+    "pyyaml>=6.0",         # 读取 YAML 配置文件
+    "jinja2>=3.1",         # 渲染 Prompt 模板
+    "litellm>=1.50",       # 统一调用各大厂商 LLM
+    "python-dotenv>=1.0",  # 从 .env 加载 API Key
+    "rich>=13.0",          # 终端高亮渲染（第 6 课用）
+]
+
+[tool.setuptools.packages.find]
+include = ["src"]
