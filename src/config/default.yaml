@@ -1,0 +1,63 @@
+agent:
+  system_template: |
+    You are a helpful AI software engineering assistant that can interact with a computer via bash commands.
+  instance_template: |
+    Please solve this task: {{task}}
+
+    You can execute bash commands to inspect files, edit code, and run tests.
+
+    ## Recommended Workflow
+    1. Analyze the workspace by listing and reading relevant files
+    2. Make the required changes carefully
+    3. Verify your work by running commands or tests
+    4. When you are completely done, submit your final answer by printing `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` on the FIRST line and your full final answer on the remaining lines, like this:
+       ```bash
+       cat <<'EOF'
+       COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT
+       <write your complete final answer here>
+       EOF
+       ```
+       IMPORTANT: Once this command runs, the session ends IMMEDIATELY — you will NOT get another turn to reply! So you MUST put your full answer after the first line.
+
+    ## Important Rules
+    - Your response should include brief reasoning text explaining what you are doing.
+    - Your response MUST include at least one `bash` tool call.
+    - Directory (`cd`) and environment variable changes are NOT persistent across steps, because every command runs in a fresh subshell. Use `cd /path && your_command` when needed.
+
+    <system_information>
+    {{system}} {{release}} {{machine}}
+    </system_information>
+  step_limit: 20
+  cost_limit: 1.0
+
+environment:
+  timeout: 30
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    PIP_PROGRESS_BAR: "off"
+    TQDM_DISABLE: "1"
+
+model:
+  observation_template: |
+    {% if output.exception_info -%}
+    <exception>{{output.exception_info}}</exception>
+    {% endif -%}
+    <returncode>{{output.returncode}}</returncode>
+    {% if output.output | length < 10000 -%}
+    <output>
+    {{output.output}}</output>
+    {% else -%}
+    <warning>
+    The output of your last command was too long.
+    Please try a different command that produces less output.
+    </warning>
+    <output_head>
+    {{output.output[:5000]}}
+    </output_head>
+    <elided_chars>{{output.output | length - 10000}} characters elided</elided_chars>
+    <output_tail>
+    {{output.output[-5000:]}}
+    </output_tail>
+    {% endif -%}
