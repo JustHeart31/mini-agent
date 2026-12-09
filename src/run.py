@@ -10,6 +10,7 @@ from src import package_dir
 from src.agents.default import DefaultAgent
 from src.environments.local import LocalEnvironment
 from src.models.llm_model import LLMModel
+from src.agents.interactive import InteractiveAgent
 
 
 def load_config(config_path: Path) -> dict:
@@ -18,9 +19,14 @@ def load_config(config_path: Path) -> dict:
 
 
 def build_agent(
-    model_name: str, config: dict, output_path: Path | None = None
+    model_name: str,
+    config: dict,
+    output_path: Path | None = None,
+    *,
+    interactive: bool = False,
+    mode: str = "confirm",
 ) -> DefaultAgent:
-    """把 Model、Environment、Agent 三层组件按配置组装成一个完整的 DefaultAgent。"""
+    """把 Model、Environment、Agent 三层组件按配置组装成 Agent。"""
     model_cfg = dict(config.get("model", {}))
     env_cfg = dict(config.get("environment", {}))
     agent_cfg = dict(config.get("agent", {}))
@@ -30,6 +36,9 @@ def build_agent(
 
     model = LLMModel(model_name=model_name, **model_cfg)
     env = LocalEnvironment(**env_cfg)
+    if interactive:
+        agent_cfg["mode"] = mode
+        return InteractiveAgent(model=model, env=env, **agent_cfg)
     return DefaultAgent(model=model, env=env, **agent_cfg)
 
 
@@ -60,6 +69,18 @@ def main() -> None:
         help="轨迹 JSON 保存路径",
     )
     parser.add_argument("--debug", action="store_true", help="开启详细调试日志")
+    parser.add_argument(
+        "-i",
+        "--interactive",
+        action="store_true",
+        help="开启彩色交互模式（带命令确认）",
+    )
+    parser.add_argument(
+        "--mode",
+        choices=["confirm", "yolo", "human"],
+        default="confirm",
+        help="交互模式下的初始模式",
+    )
     args = parser.parse_args()
 
     if not args.model:
@@ -67,8 +88,17 @@ def main() -> None:
 
     logging.basicConfig(level=logging.DEBUG if args.debug else logging.INFO)
 
+    if not args.debug:
+        logging.getLogger("LiteLLM").setLevel(logging.WARNING)
+
     config = load_config(args.config)
-    agent = build_agent(model_name=args.model, config=config, output_path=args.output)
+    agent = build_agent(
+        model_name=args.model,
+        config=config,
+        output_path=args.output,
+        interactive=args.interactive,
+        mode=args.mode,
+    )
     result = agent.run(args.task)
 
     print("\n================ 运行结束 ================")
