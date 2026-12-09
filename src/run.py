@@ -46,7 +46,7 @@ def main() -> None:
     """命令行入口：解析参数 -> 加载环境变量与配置 -> 运行 Agent -> 打印结果。"""
     dotenv.load_dotenv()  # 自动读取项目根目录的 .env 文件（加载 API Key 等）
 
-    parser = argparse.ArgumentParser(description="Run my-mini-agent on a task.")
+    parser = argparse.ArgumentParser(description="Run mini-agent on a task.")
     parser.add_argument("-t", "--task", required=True, help="要让 Agent 完成的任务描述")
     parser.add_argument(
         "-m",

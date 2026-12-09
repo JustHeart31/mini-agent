@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="my-mini-agent" width="820" />
+  <img src="assets/banner.svg" alt="mini-agent" width="820" />
   <br /><br />
   <p>
     <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
@@ -31,8 +31,8 @@
 ### 1. 安装
 
 ```bash
-git clone https://github.com/JustHeart31/my-mini-agent.git
-cd my-mini-agent
+git clone https://github.com/JustHeart31/mini-agent.git
+cd mini-agent
 
 python3 -m venv .venv
 source .venv/bin/activate

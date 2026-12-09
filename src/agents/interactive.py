@@ -45,7 +45,7 @@ class InteractiveAgent(DefaultAgent):
                 continue  # 系统提示词太长，不在屏幕上刷屏
             if role == "assistant":
                 console.print(
-                    f"\n[bold red]my-mini-agent[/bold red] (第 [bold]{self.n_calls}[/bold] 步, 花费 [bold]${self.cost:.4f}[/bold]):"
+                    f"\n[bold red]mini-agent[/bold red] (第 [bold]{self.n_calls}[/bold] 步, 花费 [bold]${self.cost:.4f}[/bold]):"
                 )
                 if content:
                     console.print(content, markup=False)
