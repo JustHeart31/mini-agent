@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 322" width="880" height="322" role="img" aria-label="my-mini-agent three-layer architecture">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="876" height="318" rx="16" fill="url(#archBg)" stroke="#263244" stroke-width="1.5"/>
+
+  <!-- Top config pill -->
+  <rect x="276" y="18" width="328" height="32" rx="8" fill="#161f2e" stroke="#334155"/>
+  <text x="440" y="38" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#cbd5e1">config/default.yaml  (Jinja2 + limits)</text>
+  <line x1="440" y1="50" x2="440" y2="70" stroke="#38bdf8" stroke-width="1.5"/>
+  <polygon points="440,76 435,68 445,68" fill="#38bdf8"/>
+
+  <!-- Card 1 (Left): Model -->
+  <rect x="24" y="78" width="238" height="174" rx="12" fill="#111827" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.4"/>
+  <path d="M 36 78 L 250 78 Q 262 78 262 90 L 262 114 L 24 114 L 24 90 Q 24 78 36 78 Z" fill="#2e1065" fill-opacity="0.55"/>
+  <line x1="24" y1="114" x2="262" y2="114" stroke="#a78bfa" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="40" y="101" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#c4b5fd">Model</text>
+  <text x="246" y="101" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">llm_model.py</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#cbd5e1">
+    <text x="40" y="138">- Strip extra before API</text>
+    <text x="40" y="162">- LiteLLM + backoff retry</text>
+    <text x="40" y="186">- Parse bash tool_calls</text>
+    <text x="40" y="210">- Format 'tool' messages</text>
+    <text x="40" y="236" fill="#a78bfa">-&gt; raises FormatError</text>
+  </g>
+
+  <!-- Card 2 (Center): Agent -->
+  <rect x="321" y="78" width="238" height="174" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.6"/>
+  <path d="M 333 78 L 547 78 Q 559 78 559 90 L 559 114 L 321 114 L 321 90 Q 321 78 333 78 Z" fill="#0c4a6e" fill-opacity="0.5"/>
+  <line x1="321" y1="114" x2="559" y2="114" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1"/>
+  <text x="337" y="101" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#7dd3fc">Agent</text>
+  <text x="543" y="101" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">default.py</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#cbd5e1">
+    <text x="337" y="138">- Linear messages[] state</text>
+    <text x="337" y="162">- Step / cost / time guard</text>
+    <text x="337" y="186">- Catch InterruptAgentFlow</text>
+    <text x="337" y="210">- InteractiveAgent hooks</text>
+    <text x="337" y="236" fill="#38bdf8">-&gt; stop when role is exit</text>
+  </g>
+
+  <!-- Card 3 (Right): Environment -->
+  <rect x="618" y="78" width="238" height="174" rx="12" fill="#111827" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.4"/>
+  <path d="M 630 78 L 844 78 Q 856 78 856 90 L 856 114 L 618 114 L 618 90 Q 618 78 630 78 Z" fill="#064e3b" fill-opacity="0.55"/>
+  <line x1="618" y1="114" x2="856" y2="114" stroke="#34d399" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="634" y="101" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#6ee7b7">Environment</text>
+  <text x="840" y="101" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">local.py</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#cbd5e1">
+    <text x="634" y="138">- Fresh subshell per step</text>
+    <text x="634" y="162">- Timeout kills proc group</text>
+    <text x="634" y="186">- Safe error dict return</text>
+    <text x="634" y="210">- Check submit sentinel</text>
+    <text x="634" y="236" fill="#34d399">-&gt; raises Submitted</text>
+  </g>
+
+  <!-- Connectors: Agent <-> Model -->
+  <line x1="321" y1="148" x2="270" y2="148" stroke="#a78bfa" stroke-width="1.5"/>
+  <polygon points="264,148 272,143 272,153" fill="#a78bfa"/>
+  <text x="291" y="139" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#c4b5fd">query()</text>
+
+  <line x1="262" y1="186" x2="313" y2="186" stroke="#a78bfa" stroke-width="1.5"/>
+  <polygon points="319,186 311,181 311,191" fill="#a78bfa"/>
+  <text x="291" y="203" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#94a3b8">actions</text>
+
+  <!-- Connectors: Agent <-> Environment -->
+  <line x1="559" y1="148" x2="610" y2="148" stroke="#34d399" stroke-width="1.5"/>
+  <polygon points="616,148 608,143 608,153" fill="#34d399"/>
+  <text x="589" y="139" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#6ee7b7">execute()</text>
+
+  <line x1="618" y1="186" x2="567" y2="186" stroke="#34d399" stroke-width="1.5"/>
+  <polygon points="561,186 569,181 569,191" fill="#34d399"/>
+  <text x="589" y="203" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#94a3b8">output</text>
+
+  <!-- Bottom trajectory bar -->
+  <line x1="440" y1="252" x2="440" y2="270" stroke="#38bdf8" stroke-width="1.5"/>
+  <polygon points="440,276 435,268 445,268" fill="#38bdf8"/>
+  <rect x="240" y="278" width="400" height="28" rx="7" fill="#161f2e" stroke="#334155"/>
+  <text x="440" y="296" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#94a3b8">finally: save() -&gt; trajectories/last_run.traj.json</text>
+</svg>

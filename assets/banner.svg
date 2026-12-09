@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 196" width="880" height="196" role="img" aria-label="my-mini-agent banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#131b2b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="16%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0b0f17" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="topLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" fill-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect x="2" y="2" width="876" height="192" rx="16" fill="url(#bg)" stroke="#263244" stroke-width="1.5"/>
+  <rect x="2" y="2" width="876" height="192" rx="16" fill="url(#dots)"/>
+  <rect x="2" y="2" width="876" height="192" rx="16" fill="url(#glow)"/>
+  <rect x="44" y="2" width="180" height="3" rx="1.5" fill="url(#topLine)"/>
+
+  <!-- Terminal badge icon -->
+  <rect x="44" y="40" width="56" height="56" rx="12" fill="#111827" stroke="#34d399" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="72" y="76" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="24" font-weight="700" fill="#34d399">&gt;_</text>
+
+  <!-- Title & tagline -->
+  <text x="118" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" fill="#f8fafc">my-mini-agent</text>
+  <text x="118" y="100" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#94a3b8">A hackable, bash-only AI coding agent built from scratch in ~1,100 lines of Python.</text>
+
+  <!-- Evenly spaced metadata pills (x=44 to x=836, total 792px: 5 * 148 + 4 * 13 = 792) -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">
+    <rect x="44" y="132" width="148" height="30" rx="7" fill="#161f2e" stroke="#293548"/>
+    <text x="118" y="151" text-anchor="middle" fill="#cbd5e1">bash-only</text>
+
+    <rect x="205" y="132" width="148" height="30" rx="7" fill="#161f2e" stroke="#293548"/>
+    <text x="279" y="151" text-anchor="middle" fill="#cbd5e1">stateless shell</text>
+
+    <rect x="366" y="132" width="148" height="30" rx="7" fill="#161f2e" stroke="#293548"/>
+    <text x="440" y="151" text-anchor="middle" fill="#cbd5e1">exception flow</text>
+
+    <rect x="527" y="132" width="148" height="30" rx="7" fill="#161f2e" stroke="#293548"/>
+    <text x="601" y="151" text-anchor="middle" fill="#cbd5e1">JSON trajectory</text>
+
+    <rect x="688" y="132" width="148" height="30" rx="7" fill="#132524" stroke="#34d399" stroke-opacity="0.45"/>
+    <text x="762" y="151" text-anchor="middle" fill="#34d399">interactive CLI</text>
+  </g>
+</svg>
