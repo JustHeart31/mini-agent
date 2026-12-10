@@ -10,6 +10,13 @@ agent:
     1. Analyze the workspace by listing and reading relevant files
     2. Make the required changes carefully
     3. Verify your work by running commands or tests
+    {% if system == "Windows" -%}
+    4. When you are completely done, submit your final answer by printing `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` on the FIRST line and your full final answer on the remaining lines using PowerShell, like this:
+       ```cmd
+       powershell -NoProfile -Command "Write-Output 'COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT'; Write-Output '<write your complete final answer here>'"
+       ```
+       IMPORTANT: You are running on Windows (`cmd.exe`). Use Windows commands (`dir`, `type`, `powershell`, etc.), NOT Linux-only syntax like `cat <<'EOF'`. Once this submit command runs, the session ends IMMEDIATELY — put your full answer after the first line!
+    {% else -%}
     4. When you are completely done, submit your final answer by printing `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` on the FIRST line and your full final answer on the remaining lines, like this:
        ```bash
        cat <<'EOF'
@@ -18,7 +25,7 @@ agent:
        EOF
        ```
        IMPORTANT: Once this command runs, the session ends IMMEDIATELY — you will NOT get another turn to reply! So you MUST put your full answer after the first line.
-
+    {% endif -%}
     ## Important Rules
     - Your response should include brief reasoning text explaining what you are doing.
     - Your response MUST include at least one `bash` tool call.

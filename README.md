@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="mini-agent" width="820" />
+  <img src="assets/logo.png" alt="mini-agent" width="520" />
   <br /><br />
   <p>
     <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
