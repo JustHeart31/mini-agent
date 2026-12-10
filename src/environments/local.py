@@ -1,3 +1,4 @@
+import locale
 import os
 import platform
 import signal
@@ -45,7 +46,7 @@ class LocalEnvironment:
         except Exception as e:
             raw_output = getattr(e, "output", None)
             raw_output = (
-                raw_output.decode("utf-8", errors="replace")
+                raw_output.decode(_get_shell_encoding(), errors="replace")
                 if isinstance(raw_output, bytes)
                 else (raw_output or "")
             )
@@ -96,6 +97,11 @@ class LocalEnvironment:
         }
 
 
+def _get_shell_encoding() -> str:
+    """Linux/macOS 用 utf-8；Windows cmd 用系统默认编码（中文 Windows 通常是 gbk）。"""
+    return "utf-8" if os.name == "posix" else locale.getpreferredencoding(False)
+
+
 def _run(
     command: str, cwd: str, env: dict[str, str], timeout: int
 ) -> subprocess.CompletedProcess[str]:
@@ -106,7 +112,7 @@ def _run(
         text=True,
         cwd=cwd,
         env=env,
-        encoding="utf-8",
+        encoding=_get_shell_encoding(),
         errors="replace",
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

@@ -1,16 +1,62 @@
 import argparse
 import logging
 import os
+import sys
+import traceback
 from pathlib import Path
 
 import dotenv
 import yaml
+from rich.console import Console
+from rich.panel import Panel
 
-from src import package_dir
+from src import __version__, package_dir
 from src.agents.default import DefaultAgent
+from src.agents.interactive import InteractiveAgent
 from src.environments.local import LocalEnvironment
 from src.models.llm_model import LLMModel
-from src.agents.interactive import InteractiveAgent
+
+console = Console(highlight=False)
+
+
+def get_app_dir() -> Path:
+    """获取程序所在目录：打包成 .exe 时返回 .exe 同级目录，开发时返回当前工作目录。"""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path.cwd()
+
+
+def ensure_env_configured(env_file: Path) -> str:
+    """检查是否已配置模型与 API Key；如果首次运行没配过，则在终端里一步步引导填写并保存到 .env。"""
+    dotenv.load_dotenv(env_file)
+    model_name = os.getenv("MSWEA_MODEL_NAME")
+    if model_name:
+        return model_name
+
+    console.print(
+        Panel(
+            "首次运行检测到尚未配置模型信息，请按提示填写（会自动保存到程序同级目录的 [bold].env[/bold] 文件）：",
+            title="[bold cyan]mini-agent 首次配置向导[/bold cyan]",
+            border_style="cyan",
+        )
+    )
+    api_key = input("1. 请输入 API Key (如 sk-xxx): ").strip()
+    api_base = input(
+        "2. 请输入 API Base URL (中转站地址如 https://xxx/v1，官方直连可直接回车跳过): "
+    ).strip()
+    model_name = input(
+        "3. 请输入模型名 (带前缀，如 openai/gpt-4o-mini 或 openai/deepseek-v4.1-flash): "
+    ).strip()
+
+    lines = [f"OPENAI_API_KEY={api_key}"]
+    if api_base:
+        lines.append(f"OPENAI_API_BASE={api_base}")
+    lines.append(f"MSWEA_MODEL_NAME={model_name}")
+    env_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    dotenv.load_dotenv(env_file, override=True)
+    console.print(f"[bold green]配置已保存到 {env_file}！[/bold green]\n")
+    return model_name
 
 
 def load_config(config_path: Path) -> dict:
@@ -43,16 +89,23 @@ def build_agent(
 
 
 def main() -> None:
-    """命令行入口：解析参数 -> 加载环境变量与配置 -> 运行 Agent -> 打印结果。"""
-    dotenv.load_dotenv()  # 自动读取项目根目录的 .env 文件（加载 API Key 等）
+    """命令行 & 双击通用入口：支持传 -t 直接跑，也支持无参数双击启动交互向导。"""
+    app_dir = get_app_dir()
+    env_file = app_dir / ".env"
+    dotenv.load_dotenv(env_file)
 
     parser = argparse.ArgumentParser(description="Run mini-agent on a task.")
-    parser.add_argument("-t", "--task", required=True, help="要让 Agent 完成的任务描述")
+    parser.add_argument(
+        "-t",
+        "--task",
+        default=None,
+        help="要让 Agent 完成的任务（不传则自动进入交互输入模式）",
+    )
     parser.add_argument(
         "-m",
         "--model",
         default=os.getenv("MSWEA_MODEL_NAME"),
-        help="模型名称（例如 openai/gpt-4o-mini、deepseek/deepseek-chat），默认读 .env 中的 MSWEA_MODEL_NAME",
+        help="模型名称，默认读 .env 中的 MSWEA_MODEL_NAME",
     )
     parser.add_argument(
         "-c",
@@ -65,7 +118,7 @@ def main() -> None:
         "-o",
         "--output",
         type=Path,
-        default=Path("trajectories/last_run.traj.json"),
+        default=app_dir / "trajectories" / "last_run.traj.json",
         help="轨迹 JSON 保存路径",
     )
     parser.add_argument("--debug", action="store_true", help="开启详细调试日志")
@@ -83,38 +136,69 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    if not args.model:
-        parser.error("请通过 -m/--model 指定模型名，或在 .env 中设置 MSWEA_MODEL_NAME")
+    # 如果没有传 -t（例如在 Windows 上双击 .exe 打开），自动进入双击友好交互模式
+    double_click_mode = args.task is None
+    if double_click_mode:
+        args.interactive = True
 
     logging.basicConfig(level=logging.DEBUG if args.debug else logging.INFO)
-
     if not args.debug:
         logging.getLogger("LiteLLM").setLevel(logging.WARNING)
 
-    config = load_config(args.config)
-    agent = build_agent(
-        model_name=args.model,
-        config=config,
-        output_path=args.output,
-        interactive=args.interactive,
-        mode=args.mode,
-    )
-    result = agent.run(args.task)
+    try:
+        if double_click_mode:
+            console.print(
+                Panel(
+                    f"欢迎使用 [bold green]mini-agent[/bold green] v{__version__}\n"
+                    f"当前工作目录: [cyan]{Path.cwd()}[/cyan]\n"
+                    "提示：执行每条命令前都会先征求你的同意（输入 /h 查看切换指令）。",
+                    border_style="green",
+                )
+            )
+            if not args.model:
+                args.model = ensure_env_configured(env_file)
+            args.task = input(
+                "\n请输入你想让 Agent 完成的任务 (直接回车退出):\n> "
+            ).strip()
+            if not args.task:
+                return
+        elif not args.model:
+            parser.error(
+                "请通过 -m/--model 指定模型名，或在 .env 中设置 MSWEA_MODEL_NAME"
+            )
 
-    print("\n================ 运行结束 ================")
-    print(f"退出状态 : {result.get('exit_status')}")
-    print(f"调用步数 : {agent.n_calls} 步 | 预估花费: ${agent.cost:.4f}")
-    print(f"轨迹文件 : {args.output}")
-    final_text = result.get("submission") or next(
-        (
-            m.get("content")
-            for m in reversed(agent.messages)
-            if m.get("role") == "assistant" and m.get("content")
-        ),
-        "",
-    )
-    if final_text:
-        print(f"\n最终结果:\n{final_text}")
+        config = load_config(args.config)
+        agent = build_agent(
+            model_name=args.model,
+            config=config,
+            output_path=args.output,
+            interactive=args.interactive,
+            mode=args.mode,
+        )
+        result = agent.run(args.task)
+
+        print("\n================ 运行结束 ================")
+        print(f"退出状态 : {result.get('exit_status')}")
+        print(f"调用步数 : {agent.n_calls} 步 | 预估花费: ${agent.cost:.4f}")
+        print(f"轨迹文件 : {args.output}")
+        final_text = result.get("submission") or next(
+            (
+                m.get("content")
+                for m in reversed(agent.messages)
+                if m.get("role") == "assistant" and m.get("content")
+            ),
+            "",
+        )
+        if final_text:
+            print(f"\n最终结果:\n{final_text}")
+    except KeyboardInterrupt:
+        print("\n已取消运行。")
+    except Exception:
+        traceback.print_exc()
+    finally:
+        # 双击 .exe 启动时，无论成功还是报错都暂停等待回车，防止窗口一闪而过
+        if double_click_mode or getattr(sys, "frozen", False):
+            input("\n按回车键关闭窗口...")
 
 
 if __name__ == "__main__":
