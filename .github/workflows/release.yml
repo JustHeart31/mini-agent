@@ -1,31 +1,22 @@
 name: Build and Release Executables
 
 on:
-  # 方式 1：推送 v 开头的版本标签（例如 v0.1.0）时自动构建并发布到 GitHub Releases
   push:
     tags:
       - "v*"
-  # 方式 2：也可以在 GitHub 网页 Actions 页面点按钮手动测试构建
   workflow_dispatch:
 
 permissions:
-  contents: write  # 必须开启写权限，GitHub Actions 才能帮你自动创建 Release 并上传 .exe
+  contents: write
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
 
 jobs:
-  build:
-    name: Build (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            artifact_name: mini-agent-windows.exe
-            built_path: dist/mini-agent.exe
-          - os: ubuntu-latest
-            artifact_name: mini-agent-linux
-            built_path: dist/mini-agent
-
+  build-windows:
+    name: Build Windows (Installer & Portable)
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,48 +26,100 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies and PyInstaller
+      - name: Install dependencies, PyInstaller and Pillow
         run: |
           python -m pip install --upgrade pip
-          pip install -e . pyinstaller
+          pip install -e . pyinstaller pillow
 
-      - name: Run unit tests (Linux)
-        if: runner.os == 'Linux'
-        run: python -m unittest discover -s tests -v
+      - name: Build onedir bundle for installer
+        run: python build.py --mode onedir
 
-      - name: Build standalone executable
-        run: python build.py
+      - name: Smoke-test onedir executable
+        shell: pwsh
+        run: ./dist/mini-agent/mini-agent.exe --help
 
-      - name: Rename and smoke-test Windows exe
-        if: runner.os == 'Windows'
+      - name: Build Windows installer (Inno Setup)
         shell: pwsh
         run: |
-          Move-Item ${{ matrix.built_path }} dist/${{ matrix.artifact_name }}
-          ./dist/${{ matrix.artifact_name }} --help
+          $version = if ($env:GITHUB_REF_NAME -match '^v(.+)$') { $Matches[1] } else { "0.2.0" }
+          New-Item -ItemType Directory -Force -Path release-out | Out-Null
 
-      - name: Rename and smoke-test Linux binary
-        if: runner.os == 'Linux'
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
+          if (-not $iscc -and (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          if (-not $iscc) {
+            choco install innosetup -y
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+
+          & $iscc "/DMyAppVersion=$version" installer\mini-agent.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build portable onefile executable
+        shell: pwsh
         run: |
-          mv ${{ matrix.built_path }} dist/${{ matrix.artifact_name }}
-          ./dist/${{ matrix.artifact_name }} --help
+          Remove-Item -Recurse -Force dist/mini-agent
+          python build.py --mode onefile
+          Move-Item dist/mini-agent.exe release-out/mini-agent-windows-portable.exe
+          ./release-out/mini-agent-windows-portable.exe --help
 
-      - name: Upload build artifact
+      - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact_name }}
-          path: dist/${{ matrix.artifact_name }}
+          name: windows-artifacts
+          path: release-out/*
+
+  build-linux:
+    name: Build Linux (x64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies, PyInstaller and Pillow
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pyinstaller pillow
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build portable Linux binary
+        run: |
+          python build.py --mode onefile
+          mkdir -p release-out
+          mv dist/mini-agent release-out/mini-agent-linux
+          ./release-out/mini-agent-linux --help
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-artifacts
+          path: release-out/mini-agent-linux
 
   release:
     name: Publish GitHub Release
-    needs: build
+    needs: [build-windows, build-linux]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - name: Download built executables
+      - name: Download built artifacts
         uses: actions/download-artifact@v4
         with:
           path: release-files
           merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-files
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       - name: Create Release and attach executables
         uses: softprops/action-gh-release@v2
