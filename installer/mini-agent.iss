@@ -3,7 +3,7 @@
 #endif
 
 [Setup]
-AppId={{B7F4E2D1-8A3C-4E9F-9B61-31A0E7C5D201}}
+AppId={{B7F4E2D1-8A3C-4E9F-9B61-31A0E7C5D201}
 AppName=mini-agent
 AppVersion={#MyAppVersion}
 AppPublisher=JustHeart31
@@ -35,12 +35,12 @@ Name: "addtopath"; Description: "Add mini-agent to &PATH (run 'mini-agent' in an
 Source: "..\dist\mini-agent\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\mini-agent"; Filename: "{app}\mini-agent.exe"; WorkingDir: "{userprofile}"; IconFilename: "{app}\mini-agent.exe"
+Name: "{group}\mini-agent"; Filename: "{app}\mini-agent.exe"; WorkingDir: "{%USERPROFILE}"; IconFilename: "{app}\mini-agent.exe"
 Name: "{group}\Uninstall mini-agent"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\mini-agent"; Filename: "{app}\mini-agent.exe"; WorkingDir: "{userprofile}"; IconFilename: "{app}\mini-agent.exe"; Tasks: desktopicon
+Name: "{autodesktop}\mini-agent"; Filename: "{app}\mini-agent.exe"; WorkingDir: "{%USERPROFILE}"; IconFilename: "{app}\mini-agent.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\mini-agent.exe"; Description: "Launch mini-agent now"; WorkingDir: "{userprofile}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\mini-agent.exe"; Description: "Launch mini-agent now"; WorkingDir: "{%USERPROFILE}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 const
