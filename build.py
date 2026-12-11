@@ -35,10 +35,10 @@ def build() -> None:
         str(ROOT / "entry.py"),
     ]
 
-    print("开始执行 PyInstaller 打包命令：")
+    print("Running PyInstaller:")
     print(" ".join(cmd))
     subprocess.run(cmd, check=True, cwd=ROOT)
-    print("\n打包完成！产物位于 dist/ 目录。")
+    print("\nBuild finished! Output is in dist/.")
 
 
 if __name__ == "__main__":

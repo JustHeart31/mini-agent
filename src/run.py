@@ -90,6 +90,10 @@ def build_agent(
 
 def main() -> None:
     """命令行 & 双击通用入口：支持传 -t 直接跑，也支持无参数双击启动交互向导。"""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     app_dir = get_app_dir()
     env_file = app_dir / ".env"
     dotenv.load_dotenv(env_file)
