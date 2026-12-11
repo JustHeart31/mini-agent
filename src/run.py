@@ -20,9 +20,17 @@ console = Console(highlight=False)
 
 
 def get_app_dir() -> Path:
-    """获取程序所在目录：打包成 .exe 时返回 .exe 同级目录，开发时返回当前工作目录。"""
+    """获取应用配置与轨迹目录：
+    - 打包版：若 .exe 同级目录已有 .env 则优先使用（便携模式）；否则存到 ~/.mini-agent（安装版卸载升级不丢配置）。
+    - 开发模式：使用当前工作目录。
+    """
     if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
+        exe_dir = Path(sys.executable).resolve().parent
+        if (exe_dir / ".env").is_file():
+            return exe_dir
+        user_data_dir = Path.home() / ".mini-agent"
+        user_data_dir.mkdir(parents=True, exist_ok=True)
+        return user_data_dir
     return Path.cwd()
 
 
@@ -35,7 +43,7 @@ def ensure_env_configured(env_file: Path) -> str:
 
     console.print(
         Panel(
-            "首次运行检测到尚未配置模型信息，请按提示填写（会自动保存到程序同级目录的 [bold].env[/bold] 文件）：",
+            f"首次运行检测到尚未配置模型信息，请按提示填写（会自动保存到 [bold]{env_file}[/bold]）：",
             title="[bold cyan]mini-agent 首次配置向导[/bold cyan]",
             border_style="cyan",
         )

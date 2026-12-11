@@ -28,7 +28,22 @@
 
 ## 快速开始
 
-### 1. 安装
+### 方式一：下载桌面安装包 / 绿色版（推荐 Windows 用户）
+
+无需预先安装 Python 或 Git，前往 [Releases 页面](https://github.com/JustHeart31/mini-agent/releases) 下载对应版本：
+
+| 文件 | 适用场景 | 说明 |
+| :--- | :--- | :--- |
+| `mini-agent-setup-x64.exe` | **Windows 安装向导（推荐）** | 一键安装，带桌面图标与开始菜单快捷方式、可选加入 `PATH` 全局命令行、启动更快，支持控制面板标准卸载；配置保存在 `~/.mini-agent/.env`，升级不丢失 |
+| `mini-agent-windows-portable.exe` | Windows 绿色便携版 | 单文件免安装，直接双击即可弹出终端；若同级目录放 `.env` 则优先读取 |
+| `mini-agent-linux` | Linux x64 单文件版 | `chmod +x mini-agent-linux && ./mini-agent-linux` 运行 |
+| `SHA256SUMS.txt` | 校验文件 | 可用于核对安装包完整性 |
+
+> 首次在 Windows 上打开安装向导时，如弹出 SmartScreen 未知发布者提示，点「更多信息 → 仍要运行」即可。首次运行会进入引导向导，按提示填入 API Key 和模型名即可使用。
+
+### 方式二：从源码运行
+
+#### 1. 安装
 
 ```bash
 git clone https://github.com/JustHeart31/mini-agent.git
@@ -39,7 +54,7 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-### 2. 配置 `.env`
+#### 2. 配置 `.env`
 
 在项目根目录创建 `.env`（已被 `.gitignore` 忽略）：
 
@@ -52,7 +67,7 @@ MSWEA_MODEL_NAME=openai/your-model-name
 
 直连官方接口时去掉 `OPENAI_API_BASE`，按 [LiteLLM Provider 文档](https://docs.litellm.ai/docs/providers) 填写对应前缀即可（如 `deepseek/deepseek-chat`、`anthropic/claude-sonnet-4-5`）。
 
-### 3. 运行
+#### 3. 运行
 
 ```bash
 # 彩色交互模式：执行每条命令前先确认，支持中途 Ctrl+C 纠偏和追问
@@ -72,7 +87,6 @@ python -m src.run -t "列出当前目录的 Python 文件，用一句话总结�
   <img src="assets/architecture.svg" alt="Architecture overview" width="820" />
 </div>
 
-    subgraph Core["Agent 控制流"]
 <br />
 
 | 文件 | 行数 | 说明 |
