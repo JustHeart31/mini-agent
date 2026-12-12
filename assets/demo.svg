@@ -1,64 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 422" width="880" height="422" role="img" aria-label="mini-agent 交互模式终端演示">
-  <defs>
-    <linearGradient id="termBg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0d1117"/>
-      <stop offset="100%" stop-color="#090d13"/>
-    </linearGradient>
-  </defs>
-
-  <!-- Window frame -->
-  <rect x="2" y="2" width="876" height="418" rx="14" fill="url(#termBg)" stroke="#30363d" stroke-width="1.5"/>
-
-  <!-- Title bar -->
-  <path d="M 16 2 L 864 2 Q 878 2 878 16 L 878 40 L 2 40 L 2 16 Q 2 2 16 2 Z" fill="#161b22"/>
-  <line x1="2" y1="40" x2="878" y2="40" stroke="#30363d" stroke-width="1"/>
-  <circle cx="26" cy="21" r="6" fill="#ff5f56"/>
-  <circle cx="46" cy="21" r="6" fill="#ffbd2e"/>
-  <circle cx="66" cy="21" r="6" fill="#27c93f"/>
-  <text x="440" y="25" text-anchor="middle" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace" font-size="12.5" fill="#8b949e">mini-agent — 交互模式 (-i)</text>
-
-  <!-- Terminal body -->
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace" font-size="13.5">
-    <!-- Command invocation -->
-    <text x="28" y="72" fill="#34d399" font-weight="700">$</text>
-    <text x="46" y="72" fill="#e6edf3">python -m src.run -i -t 运行当前项目的全部单元测试并汇报结果</text>
-
-    <!-- Rule -->
-    <line x1="28" y1="90" x2="852" y2="90" stroke="#21262d" stroke-width="1.5"/>
-
-    <!-- Step 1 Assistant -->
-    <text x="28" y="116" fill="#f87171" font-weight="700">mini-agent</text>
-    <text x="124" y="116" fill="#8b949e">(第 1 步, 花费 $0.0012):</text>
-    <text x="28" y="142" fill="#c9d1d9">我先运行项目里的全部单元测试，确认所有模块是否通过。</text>
-    <text x="28" y="168" fill="#38bdf8" font-weight="700">$ python -m unittest discover -s tests -v</text>
-
-    <!-- Confirmation prompt -->
-    <text x="28" y="200" fill="#fbbf24" font-weight="700">是否执行以上 1 条命令？</text>
-    <text x="210" y="200" fill="#34d399">回车=执行</text>
-    <text x="292" y="200" fill="#6e7681">|</text>
-    <text x="310" y="200" fill="#f87171">输入文字=拒绝并反馈</text>
-    <text x="466" y="200" fill="#6e7681">|</text>
-    <text x="484" y="200" fill="#60a5fa">/h=帮助</text>
-    <text x="28" y="222" fill="#fbbf24" font-weight="700">&gt;</text>
-    <text x="46" y="222" fill="#6e7681">[回车确认]</text>
-
-    <!-- Tool output -->
-    <text x="28" y="252" fill="#34d399" font-weight="700">命令输出:</text>
-    <text x="28" y="274" fill="#8b949e">&lt;returncode&gt;0&lt;/returncode&gt;</text>
-    <text x="28" y="294" fill="#c9d1d9">test_full_loop_with_format_error_and_trajectory_save ... ok</text>
-    <text x="28" y="314" fill="#34d399">Ran 11 tests in 1.02s — OK</text>
-
-    <!-- Rule -->
-    <line x1="28" y1="332" x2="852" y2="332" stroke="#21262d" stroke-width="1.5"/>
-
-    <!-- Submission & Follow-up -->
-    <text x="28" y="356" fill="#34d399" font-weight="700">Agent 提交的最终结果:</text>
-    <text x="196" y="356" fill="#e6edf3">全部 11 个单元测试已通过 (test_env / test_model / test_agent)。</text>
-
-    <text x="28" y="384" fill="#fbbf24" font-weight="700">Agent 认为任务已完成。</text>
-    <text x="202" y="384" fill="#34d399">直接回车=结束退出</text>
-    <text x="342" y="384" fill="#6e7681">|</text>
-    <text x="360" y="384" fill="#60a5fa">输入新任务=继续对话</text>
-    <rect x="28" y="394" width="8" height="14" rx="1" fill="#34d399" fill-opacity="0.85"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="396" viewBox="0 0 880 396" role="img" aria-labelledby="title desc">
+  <title id="title">mini-agent · 交互模式</title>
+  <desc id="desc">在项目目录里运行 test_env.py。用户确认命令后，4 项测试通过，随后追问超时测试的耗时。</desc>
+  <style>
+    text { font: 16px "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans Mono CJK SC", monospace; fill: #e6eaf4 }
+    .muted { fill: #a3adc3 }
+    .blue { fill: #91aaff }
+    .green { fill: #8cdeb2 }
+    .amber { fill: #ffcc80 }
+    .strong { font-weight: 700 }
+    .status { font-size: 14px }
+  </style>
+  <rect width="880" height="396" rx="7" fill="#111522"/>
+  <g transform="translate(24 0)">
+    <text y="35"><tspan class="blue strong">~/mini-agent</tspan><tspan class="muted"> $ </tspan>python -m src.run -i -t <tspan class="green">"只跑 tests/test_env.py"</tspan></text>
+    <path d="M0 54H832" stroke="#353c51"/>
+    <text y="83"><tspan fill="#ff8e90" class="strong">mini-agent</tspan><tspan class="muted"> (第 1 步, 花费 $0.0000):</tspan></text>
+    <text y="109"><tspan class="blue">$ </tspan>python -m unittest discover -s tests -p test_env.py</text>
+    <text y="146"><tspan class="amber">是否执行以上 1 条命令？</tspan> 回车=执行 <tspan class="muted">|</tspan> 输入文字=拒绝并反馈 <tspan class="muted">| /h=帮助</tspan></text>
+    <text y="171" class="amber">&gt;</text>
+    <text y="204" class="green strong">命令输出:</text>
+    <text y="229" class="muted">&lt;returncode&gt;0&lt;/returncode&gt;</text>
+    <text y="254">Ran 4 tests in 1.015s</text>
+    <text y="279" class="green strong">OK</text>
+    <text y="316"><tspan class="amber">Agent 认为任务已完成。</tspan>直接回车=结束退出 <tspan class="muted">|</tspan> 输入新任务=继续对话</text>
+    <text y="341"><tspan class="amber">&gt; </tspan>哪条测试花了这一秒？<tspan class="blue">▏</tspan></text>
+  </g>
+  <g transform="translate(0 34)">
+  <path fill="#252c41" d="M0 331H880V355Q880 362 873 362H7Q0 362 0 355Z"/>
+  <path fill="#334fdf" d="M0 331H132V362H7Q0 362 0 355Z"/>
+  <text x="24" y="352" class="status strong">mini-agent</text>
+  <text x="150" y="352" class="status">0:python*</text>
+  <text x="856" y="352" text-anchor="end" class="status muted">main  ·  ~/mini-agent</text>
   </g>
 </svg>

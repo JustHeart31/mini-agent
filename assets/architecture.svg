@@ -1,82 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 326" width="880" height="326" role="img" aria-label="mini-agent 三层架构图">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="390" viewBox="0 0 880 390" role="img" aria-labelledby="title desc">
+  <title id="title">DefaultAgent.step() 的调用顺序</title>
+  <desc id="desc">Agent 发送历史消息给模型，解析出 actions，逐条交给本地环境。输出和返回码作为工具消息写回历史，供下一轮查询使用。</desc>
+  <style>
+    text { text-anchor: middle; font: 15px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #202b42 }
+    .name { font-weight: bold; font-size: 17px }
+    .note { fill: #56637b; font-size: 14px }
+    .accent { fill: #2546cd }
+    .line { fill: none; stroke: #264bdd; stroke-width: 1.8; marker-end: url(#arrow) }
+    .reply { stroke-dasharray: 6 4 }
+  </style>
   <defs>
-    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b0f17"/>
-      <stop offset="100%" stop-color="#111827"/>
-    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#264bdd"/>
+    </marker>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r=".8" fill="#d7dfe9"/>
+    </pattern>
   </defs>
-
-  <rect x="2" y="2" width="876" height="322" rx="16" fill="url(#archBg)" stroke="#263244" stroke-width="1.5"/>
-
-  <!-- Top config pill -->
-  <rect x="260" y="18" width="360" height="32" rx="8" fill="#161f2e" stroke="#334155"/>
-  <text x="440" y="39" text-anchor="middle" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace" font-size="12" fill="#cbd5e1">config/default.yaml (Jinja2 模板与限额配置)</text>
-  <line x1="440" y1="50" x2="440" y2="70" stroke="#38bdf8" stroke-width="1.5"/>
-  <polygon points="440,76 435,68 445,68" fill="#38bdf8"/>
-
-  <!-- Card 1 (Left): Model -->
-  <rect x="22" y="78" width="240" height="178" rx="12" fill="#111827" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.4"/>
-  <path d="M 34 78 L 250 78 Q 262 78 262 90 L 262 114 L 22 114 L 22 90 Q 22 78 34 78 Z" fill="#2e1065" fill-opacity="0.55"/>
-  <line x1="22" y1="114" x2="262" y2="114" stroke="#a78bfa" stroke-opacity="0.25" stroke-width="1"/>
-  <text x="38" y="101" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" fill="#c4b5fd">Model 模型层</text>
-  <text x="248" y="101" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#94a3b8">llm_model.py</text>
-  <g font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace" font-size="12" fill="#cbd5e1">
-    <text x="38" y="138">- 发请求前剥离 extra 字段</text>
-    <text x="38" y="163">- LiteLLM 调用与退避重试</text>
-    <text x="38" y="188">- 解析 bash 工具调用并校验</text>
-    <text x="38" y="213">- 格式化 tool 回信消息</text>
-    <text x="38" y="240" fill="#a78bfa">-&gt; 格式错误抛 FormatError</text>
-  </g>
-
-  <!-- Card 2 (Center): Agent -->
-  <rect x="320" y="78" width="240" height="178" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.6"/>
-  <path d="M 332 78 L 548 78 Q 560 78 560 90 L 560 114 L 320 114 L 320 90 Q 320 78 332 78 Z" fill="#0c4a6e" fill-opacity="0.5"/>
-  <line x1="320" y1="114" x2="560" y2="114" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1"/>
-  <text x="336" y="101" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" fill="#7dd3fc">Agent 控制层</text>
-  <text x="546" y="101" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#94a3b8">default.py</text>
-  <g font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace" font-size="12" fill="#cbd5e1">
-    <text x="336" y="138">- 维护线性 messages[] 历史</text>
-    <text x="336" y="163">- 步数 / 花费 / 时长安全护栏</text>
-    <text x="336" y="188">- 统一捕获 InterruptAgentFlow</text>
-    <text x="336" y="213">- 继承扩展 InteractiveAgent</text>
-    <text x="336" y="240" fill="#38bdf8">-&gt; 末尾为 exit 时结束循环</text>
-  </g>
-
-  <!-- Card 3 (Right): Environment -->
-  <rect x="618" y="78" width="240" height="178" rx="12" fill="#111827" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.4"/>
-  <path d="M 630 78 L 846 78 Q 858 78 858 90 L 858 114 L 618 114 L 618 90 Q 618 78 630 78 Z" fill="#064e3b" fill-opacity="0.55"/>
-  <line x1="618" y1="114" x2="858" y2="114" stroke="#34d399" stroke-opacity="0.25" stroke-width="1"/>
-  <text x="634" y="101" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" fill="#6ee7b7">Env 执行层</text>
-  <text x="844" y="101" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#94a3b8">local.py</text>
-  <g font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace" font-size="12" fill="#cbd5e1">
-    <text x="634" y="138">- 每步独立无状态子进程运行</text>
-    <text x="634" y="163">- 超时按进程组强杀防卡死</text>
-    <text x="634" y="188">- 出错返回字典不崩溃</text>
-    <text x="634" y="213">- 检测约定的任务提交信号</text>
-    <text x="634" y="240" fill="#34d399">-&gt; 命中信号抛 Submitted</text>
-  </g>
-
-  <!-- Connectors: Agent <-> Model -->
-  <line x1="320" y1="150" x2="270" y2="150" stroke="#a78bfa" stroke-width="1.5"/>
-  <polygon points="264,150 272,145 272,155" fill="#a78bfa"/>
-  <text x="291" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#c4b5fd">query()</text>
-
-  <line x1="262" y1="188" x2="312" y2="188" stroke="#a78bfa" stroke-width="1.5"/>
-  <polygon points="318,188 310,183 310,193" fill="#a78bfa"/>
-  <text x="291" y="205" text-anchor="middle" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace" font-size="10.5" fill="#94a3b8">返回命令</text>
-
-  <!-- Connectors: Agent <-> Environment -->
-  <line x1="560" y1="150" x2="610" y2="150" stroke="#34d399" stroke-width="1.5"/>
-  <polygon points="616,150 608,145 608,155" fill="#34d399"/>
-  <text x="589" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#6ee7b7">execute()</text>
-
-  <line x1="618" y1="188" x2="568" y2="188" stroke="#34d399" stroke-width="1.5"/>
-  <polygon points="562,188 570,183 570,193" fill="#34d399"/>
-  <text x="589" y="205" text-anchor="middle" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace" font-size="10.5" fill="#94a3b8">执行输出</text>
-
-  <!-- Bottom trajectory bar -->
-  <line x1="440" y1="256" x2="440" y2="274" stroke="#38bdf8" stroke-width="1.5"/>
-  <polygon points="440,280 435,272 445,272" fill="#38bdf8"/>
-  <rect x="215" y="282" width="450" height="28" rx="7" fill="#161f2e" stroke="#334155"/>
-  <text x="440" y="301" text-anchor="middle" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace" font-size="11.5" fill="#94a3b8">每轮 finally 自动落盘 -&gt; trajectories/last_run.traj.json</text>
+  <rect x=".5" y=".5" width="879" height="389" rx="7" fill="#fafbfe" stroke="#cbd3e2"/>
+  <path d="M1 85H879V344H1Z" fill="url(#grid)"/>
+  <path d="M1 84H879M1 345H879" stroke="#cbd3e2"/>
+  <path d="M140 84V310M740 84V310" stroke="#9eabc1" stroke-dasharray="5 5"/>
+  <path d="M440 84V345" stroke="#264bdd" stroke-width="2"/>
+  <path d="M335 83H545" stroke="#264bdd" stroke-width="3"/>
+  <text x="140" y="37" class="name">LLMModel</text>
+  <text x="140" y="61" class="note">LiteLLM</text>
+  <text x="440" y="37" class="name accent">DefaultAgent</text>
+  <text x="440" y="61" class="note">step()</text>
+  <text x="740" y="37" class="name">LocalEnvironment</text>
+  <text x="740" y="61" class="note">subprocess</text>
+  <rect x="135" y="128" width="10" height="54" fill="#dce4ff" stroke="#264bdd"/>
+  <rect x="735" y="230" width="10" height="54" fill="#dce4ff" stroke="#264bdd"/>
+  <path class="line" d="M440 128H146"/>
+  <text x="290" y="117">query(messages)</text>
+  <path class="line reply" d="M145 182H439"/>
+  <text x="290" y="171">message["extra"]["actions"]</text>
+  <path class="line" d="M440 230H734"/>
+  <text x="590" y="219">execute(action)</text>
+  <path class="line reply" d="M735 284H441"/>
+  <text x="590" y="273">output, returncode</text>
+  <path class="line" d="M440 299H490V327H441"/>
+  <text x="300" y="321" class="accent">add_messages(*observations)</text>
+  <text x="440" y="373" class="note">run()  /  finally  /  save(output_path)</text>
 </svg>

@@ -1,152 +1,125 @@
 <div align="center">
-  <img src="assets/logo.png" alt="mini-agent" width="520" />
-  <br /><br />
+  <p><img src="assets/logo.png" width="520" alt="mini-agent · JustHeart31" /></p>
   <p>
-    <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
-    <img src="https://img.shields.io/badge/Code-~1.1k%20LOC-10b981?style=flat-square" alt="Lines of code" />
     <a href="https://github.com/JustHeart31/mini-agent/actions/workflows/ci.yml"><img src="https://github.com/JustHeart31/mini-agent/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" /></a>
-    <a href="https://github.com/SWE-agent/mini-swe-agent"><img src="https://img.shields.io/badge/Inspired%20by-mini--swe--agent-6366f1?style=flat-square" alt="Inspired by mini-swe-agent" /></a>
+    <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3156d3?style=flat-square" alt="Python 3.10+" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3156d3?style=flat-square" alt="MIT License" /></a>
   </p>
   <p>
     <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
-    <a href="#整体结构">整体结构</a> &nbsp;·&nbsp;
-    <a href="#作为-python-库调用">Python 调用</a> &nbsp;·&nbsp;
     <a href="#交互模式">交互模式</a> &nbsp;·&nbsp;
-    <a href="#运行测试">运行测试</a>
+    <a href="#运行原理">运行原理</a> &nbsp;·&nbsp;
+    <a href="#python-调用">Python 调用</a> &nbsp;·&nbsp;
+    <a href="#测试">测试</a>
   </p>
 </div>
 
-<br />
+**mini-agent** 是一个用 Python 写的命令行编程助手，参考了 [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) 的设计。读代码、改文件、跑测试，模型用的都是同一个 `bash` 工具。交互模式下，你可以在命令执行前按回车确认，或者直接打字让它换个做法。
 
-参考 [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) 从零写的极简 Coding Agent。没有重型框架封装，不造十几个读写文件工具，只给模型一个无状态 `bash` 通道；整个 `src/` 一共约 1,100 行，方便直接读完源码、按自己想法改。
+![终端演示：确认执行 test_env.py，看到 4 项测试通过后，继续追问耗时](assets/demo.svg)
 
-<div align="center">
-  <img src="assets/demo.svg" alt="Interactive CLI demo" width="820" />
-</div>
-
----
+这一秒花在了 [`test_timeout_kills_process_group`](tests/test_env.py) 上。它故意跑了一条 `sleep 10`，却把超时设成 1 秒，用来检查命令超时后还能不能拿到之前的输出。
 
 ## 快速开始
 
-### 1. 安装
+需要 Python 3.10+ 和支持工具调用的模型。以下命令适用于 Linux 和 macOS。
 
 ```bash
 git clone https://github.com/JustHeart31/mini-agent.git
 cd mini-agent
-
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+python -m pip install -e .
+cp .env.example .env
 ```
 
-### 2. 配置 `.env`
-
-在项目根目录创建 `.env`（已被 `.gitignore` 忽略）：
+按 [.env.example](.env.example) 选一组配置。以直连 OpenAI 为例，`.env` 里只需保留两行。
 
 ```dotenv
-# OpenAI 或任意 OpenAI 兼容中转站（DeepSeek / OneAPI / 硅基流动等）
-OPENAI_API_KEY=sk-your-key-here
-OPENAI_API_BASE=https://your-api-base/v1
-MSWEA_MODEL_NAME=openai/your-model-name
+OPENAI_API_KEY=your_api_key_here
+MSWEA_MODEL_NAME=openai/gpt-4o-mini
 ```
 
-直连官方接口时去掉 `OPENAI_API_BASE`，按 [LiteLLM Provider 文档](https://docs.litellm.ai/docs/providers) 填写对应前缀即可（如 `deepseek/deepseek-chat`、`anthropic/claude-sonnet-4-5`）。
+使用 OpenAI 兼容接口时，另设 `OPENAI_API_BASE`。其他服务商的模型名和密钥变量见 [LiteLLM 文档](https://docs.litellm.ai/docs/providers)。
 
-### 3. 运行
+在仓库根目录试试上图的任务。
 
 ```bash
-# 彩色交互模式：执行每条命令前先确认，支持中途 Ctrl+C 纠偏和追问
-python -m src.run -i -t "运行当前项目的全部单元测试，并汇报结果"
-
-# 静默后台模式：适合脚本调用，每轮自动把轨迹写入 trajectories/last_run.traj.json
-python -m src.run -t "列出当前目录的 Python 文件，用一句话总结项目内容"
+python -m src.run -i -t "只跑 tests/test_env.py"
 ```
 
----
-
-## 整体结构
-
-核心拆成三个松耦合的 `Protocol`（`src/protocols.py`），不强制继承：想把本地执行换成 Docker 沙箱，只要实现 `Environment` 的 3 个方法即可。
-
-<div align="center">
-  <img src="assets/architecture.svg" alt="Architecture overview" width="820" />
-</div>
-
-<br />
-
-| 文件 | 行数 | 说明 |
-| :--- | :---: | :--- |
-| [`src/protocols.py`](src/protocols.py) | 52 | `Model` / `Environment` / `Agent` 三个结构化接口 |
-| [`src/exceptions.py`](src/exceptions.py) | 28 | `InterruptAgentFlow` 异常体系（`Submitted`、`LimitsExceeded`、`FormatError` 等） |
-| [`src/environments/local.py`](src/environments/local.py) | 121 | 无状态子进程执行、`os.killpg` 超时杀进程组、检测提交信号 |
-| [`src/models/actions_toolcall.py`](src/models/actions_toolcall.py) | 117 | `bash` 工具 schema、解析 `tool_calls`、渲染 Observation 并对齐 `tool_call_id` |
-| [`src/models/llm_model.py`](src/models/llm_model.py) | 150 | LiteLLM 请求封装、退避重试、发前剥离 `extra` 字段、费用统计 |
-| [`src/agents/default.py`](src/agents/default.py) | 223 | `DefaultAgent` 主循环、Jinja2 模板渲染、步数/花费/时长护栏、JSON 轨迹保存 |
-| [`src/agents/interactive.py`](src/agents/interactive.py) | 187 | 继承 `DefaultAgent`，仅覆写 4 个钩子加上终端渲染、命令确认与人工模式 |
-| [`src/config/default.yaml`](src/config/default.yaml) | 62 | Prompt 模板、防卡死环境变量（`PAGER=cat` 等）、超长输出自动截断（10k 字符） |
-| [`src/run.py`](src/run.py) | 121 | 命令行入口，拼装三层组件 |
-| [`src/utils/serialize.py`](src/utils/serialize.py) | 35 | `recursive_merge` 递归合并嵌套字典 |
-
----
-
-## 作为 Python 库调用
-
-除了命令行，也可以直接在自己的脚本里拼装使用：
-
-```python
-from pathlib import Path
-from src import package_dir
-from src.run import build_agent, load_config
-
-config = load_config(package_dir / "config" / "default.yaml")
-agent = build_agent(
-    model_name="openai/gpt-4o-mini",
-    config=config,
-    output_path=Path("trajectories/custom.traj.json"),
-)
-result = agent.run("检查 tests/ 目录并确保所有测试通过")
-print(result["exit_status"], result["submission"])
-```
-
----
+> **命令在本机执行。** 加上 `-i` 会先让你确认本轮命令。省略 `-i` 时，程序会自动执行模型给出的命令，包括写文件的操作。
 
 ## 交互模式
 
-启动时加上 `-i`（或 `--mode confirm|yolo|human`）即可进入交互模式。任意提示符下支持以下斜杠指令实时切换：
+在确认提示下输入「只跑超时那条」，mini-agent 就会跳过当前命令，把这句话发给模型。任务完成后，同一个输入框用来继续追问，按回车则结束会话。
 
-| 指令 | 效果 |
-| :--- | :--- |
-| `Enter` | 确认执行当前命令（或在任务完成时确认退出） |
-| 输入任意文字 | 拒绝执行并将这段话作为反馈发给模型（或在完成时追加新任务） |
-| `/y` | 切换到 `yolo` 模式，后续命令自动执行不再确认 |
-| `/c` | 切回 `confirm` 模式，逐条确认命令 |
-| `/u` | 切换到 `human` 模式，由自己直接敲 bash 命令（结果照常记入上下文） |
-| `/h` | 显示当前模式与快捷指令说明 |
-| `Ctrl + C` | 暂停当前步骤并插话指导，不直接退出进程 |
+| 输入 | 作用 |
+| --- | --- |
+| `/u` | 自己输入 shell 命令，模型也能看到执行结果 |
+| `/c` | 切回确认模式，执行前先看命令 |
+| `/y` | 放行当前命令，后续自动执行 |
+| `/h` | 查看当前模式和帮助 |
+| `Ctrl+C` | 暂停当前步骤，补充指令 |
 
-<details>
-<summary><strong>实现里的几个取舍与细节</strong></summary>
+用 `-i --mode human` 可以先自己操作，再用 `/c` 交给模型。要从一开始就自动执行并保留交互界面，用 `-i --mode yolo`。
 
-- **为什么不做持久化 Shell 会话？** 持久化 PTY 很容易因为交互式命令卡死或输出控制符乱码。每步起新子进程 + 超时 `os.killpg` 杀掉整个进程组，虽然 `cd` 不跨步保留，但稳定得多，也方便后续替换成 `docker exec`。
-- **为什么用异常驱动主循环？** 像交卷（`Submitted`）、超预算（`LimitsExceeded`）、格式不对（`FormatError`）、人工打断（`UserInterruption`）都直接把要追加的消息带在异常对象里，`run()` 捕获后写入 `self.messages`，只要最后一条 `role == "exit"` 就自然结束。
-- **为什么 `execute_actions` 要包一层 `finally`？** 人工拒绝命令时虽然没有执行任何命令，但 OpenAI/DeepSeek 协议要求每个 `tool_call_id` 后面必须紧跟一条 `role="tool"` 回信；`finally` 会自动补齐 `"action was not executed"` 占位消息，防止下一轮请求报错。
-- **为什么保留 `extra` 字段？** 每条消息的原始 API 响应、解析出的命令、花费和时间戳都挂在 `extra` 下；发给模型前 `_prepare_messages_for_api()` 一行剥离，落盘时原样保存，`self.messages` 本身就是完整可复现的轨迹日志。
+## 运行原理
 
-</details>
+读源码可以从 [`DefaultAgent.step()`](src/agents/default.py) 开始。它把一轮操作分成两步。
 
----
+```python
+def step(self) -> list[dict]:
+    return self.execute_actions(self.query())
+```
 
-## 运行测试
+![一次 step 的调用时序：模型返回命令，本地执行，输出和退出码写回对话](assets/architecture.svg)
 
-单元测试全部离线运行（用 `FakeModel` 和 `SimpleNamespace` 模拟模型返回），不需要配置 API Key：
+[LLMModel](src/models/llm_model.py) 通过 LiteLLM 请求模型，[工具调用解析器](src/models/actions_toolcall.py) 从回复里取出命令和对应的 `tool_call_id`。接下来有两个细节会影响模型在下一轮看到的内容。
+
+- **执行过的命令**会带回输出和退出码。[LocalEnvironment](src/environments/local.py) 每次都启动新的 shell，所以文件改动会保留，单独执行的 `cd` 不会影响下一条命令。需要切目录时，把两步写在一起，比如 `cd src && ls`。
+- **被拒绝的命令**也有回复。[InteractiveAgent](src/agents/interactive.py) 会给对应的 `tool_call_id` 补一条 `action was not executed`，再附上你的反馈。这样模型就知道哪些命令没跑。
+
+命令行每轮都会把消息写到 `trajectories/last_run.traj.json`。打开里面的 `messages`，就能按顺序对照模型的请求、命令输出和你的反馈。用 `-o` 指定文件名可以保留某次运行记录。
+
+### 默认配置
+
+提示词和运行限制都在 [src/config/default.yaml](src/config/default.yaml)。想试另一套参数，可以复制一份，用 `-c` 指定路径。
+
+| 配置项 | 默认值 | 用途 |
+| --- | ---: | --- |
+| `agent.step_limit` | 20 | 每个任务最多调用模型的次数 |
+| `agent.cost_limit` | 1.0 | 累计估算费用达到该值后停止请求，单位为美元 |
+| `environment.timeout` | 30 | 单条命令的超时时间，单位为秒 |
+
+## Python 调用
+
+`build_agent()` 负责组装模型、执行环境和主循环。这里沿用命令行的 `.env` 和默认配置，开启执行前确认。
+
+```python
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from src import package_dir
+from src.run import build_agent, load_config
+
+load_dotenv()
+agent = build_agent(
+    model_name=os.environ["MSWEA_MODEL_NAME"],
+    config=load_config(package_dir / "config" / "default.yaml"),
+    output_path=Path("trajectories/timeout.traj.json"),
+    interactive=True,
+)
+result = agent.run("只跑 tests/test_env.py，解释哪条测试最耗时。")
+print(result["exit_status"], result["submission"])
+```
+
+## 测试
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
----
-
-## 致谢
-
-项目设计与实现思路主要参考 [SWE-agent/mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent)。
+测试不需要 API Key。想跟一遍完整的主循环，可以看 [test_agent.py](tests/test_agent.py) 里的 `FakeModel`。它先模拟一次格式错误，接着让本机执行 `echo hello_from_agent`，最后提交结果。
