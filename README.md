@@ -16,9 +16,7 @@
 
 **mini-agent** 是一个用 Python 写的命令行编程助手，参考了 [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) 的设计。读代码、改文件、跑测试，模型用的都是同一个 `bash` 工具。交互模式下，你可以在命令执行前按回车确认，或者直接打字让它换个做法。
 
-![终端演示：确认执行 test_env.py，看到 4 项测试通过后，继续追问耗时](assets/demo.svg)
-
-这一秒花在了 [`test_timeout_kills_process_group`](tests/test_env.py) 上。它故意跑了一条 `sleep 10`，却把超时设成 1 秒，用来检查命令超时后还能不能拿到之前的输出。
+![终端交互示例：模型准备跑全部单元测试，用户在执行前要求先只跑 tests/test_env.py](assets/demo.svg)
 
 ## 快速开始
 
@@ -45,14 +43,14 @@ MSWEA_MODEL_NAME=openai/gpt-4o-mini
 在仓库根目录试试上图的任务。
 
 ```bash
-python -m src.run -i -t "只跑 tests/test_env.py"
+python -m src.run -i -t "跑一下单元测试"
 ```
 
 > **命令在本机执行。** 加上 `-i` 会先让你确认本轮命令。省略 `-i` 时，程序会自动执行模型给出的命令，包括写文件的操作。
 
 ## 交互模式
 
-在确认提示下输入「只跑超时那条」，mini-agent 就会跳过当前命令，把这句话发给模型。任务完成后，同一个输入框用来继续追问，按回车则结束会话。
+像图里那样，在确认时输入「先只跑 tests/test_env.py」再按回车，mini-agent 就会跳过原命令，把这句话发给模型。任务完成后，可以继续追问，也可以直接按回车结束会话。
 
 | 输入 | 作用 |
 | --- | --- |
