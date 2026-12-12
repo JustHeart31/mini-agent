@@ -4,7 +4,8 @@
   <p>
     <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
     <img src="https://img.shields.io/badge/Code-~1.1k%20LOC-10b981?style=flat-square" alt="Lines of code" />
-    <img src="https://img.shields.io/badge/Tests-11%20passing-22c55e?style=flat-square" alt="Tests" />
+    <a href="https://github.com/JustHeart31/mini-agent/actions/workflows/ci.yml"><img src="https://github.com/JustHeart31/mini-agent/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" /></a>
     <a href="https://github.com/SWE-agent/mini-swe-agent"><img src="https://img.shields.io/badge/Inspired%20by-mini--swe--agent-6366f1?style=flat-square" alt="Inspired by mini-swe-agent" /></a>
   </p>
   <p>
@@ -72,7 +73,6 @@ python -m src.run -t "列出当前目录的 Python 文件，用一句话总结�
   <img src="assets/architecture.svg" alt="Architecture overview" width="820" />
 </div>
 
-    subgraph Core["Agent 控制流"]
 <br />
 
 | 文件 | 行数 | 说明 |
