@@ -10,7 +10,8 @@
     <a href="#交互模式">交互模式</a> &nbsp;·&nbsp;
     <a href="#运行原理">运行原理</a> &nbsp;·&nbsp;
     <a href="#python-调用">Python 调用</a> &nbsp;·&nbsp;
-    <a href="#测试">测试</a>
+    <a href="#测试">测试</a> &nbsp;·&nbsp;
+    <a href="#源码教程">源码教程</a>
   </p>
 </div>
 
@@ -121,3 +122,13 @@ python -m unittest discover -s tests -v
 ```
 
 测试不需要 API Key。想跟一遍完整的主循环，可以看 [test_agent.py](tests/test_agent.py) 里的 `FakeModel`。它先模拟一次格式错误，接着让本机执行 `echo hello_from_agent`，最后提交结果。
+
+## 源码教程
+
+想从零跟一遍这个仓库的实现，可以按顺序读 [tutorial/](tutorial/README.md) 里的 5 节教程：
+
+1. [01 · 先看懂全局：Coding Agent 到底在干嘛？](tutorial/01-what-is-an-agent.md)
+2. [02 · 第一块积木：让 Python 安全地替 AI 敲命令](tutorial/02-run-commands-safely.md)
+3. [03 · 第二块积木：和模型约定“只用 bash”](tutorial/03-talk-to-llm.md)
+4. [04 · 把积木拼起来：主循环、异常控流与轨迹保存](tutorial/04-wire-the-loop.md)
+5. [05 · 从能跑到好用：人工确认交互与实战调优](tutorial/05-interactive-and-tuning.md)
