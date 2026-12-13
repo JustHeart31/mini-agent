@@ -1,45 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="390" viewBox="0 0 880 390" role="img" aria-labelledby="title desc">
-  <title id="title">DefaultAgent.step() 的调用顺序</title>
-  <desc id="desc">Agent 发送历史消息给模型，解析出 actions，逐条交给本地环境。输出和返回码作为工具消息写回历史，供下一轮查询使用。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="348" viewBox="0 0 880 348" role="img" aria-labelledby="title desc">
+  <title id="title">DefaultAgent 如何调度模型和本地环境</title>
+  <desc id="desc">Agent 将消息历史交给 LLMModel，解析出模型提议的命令，再通过 LocalEnvironment 逐条执行。输出和退出码作为工具消息写回历史，供下一轮查询使用。</desc>
   <style>
-    text { text-anchor: middle; font: 15px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #202b42 }
-    .name { font-weight: bold; font-size: 17px }
-    .note { fill: #56637b; font-size: 14px }
-    .accent { fill: #2546cd }
-    .line { fill: none; stroke: #264bdd; stroke-width: 1.8; marker-end: url(#arrow) }
-    .reply { stroke-dasharray: 6 4 }
+    text { text-anchor: middle; fill: #171e36; font: 16px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif }
+    .code { font: bold 18px "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .call { font: 15px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #233fc4 }
+    .detail { fill: #49546b }
+    .ink { stroke: #132d99; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none }
+    .flow { stroke: #2445d9; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round }
   </style>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0L10 5L0 10Z" fill="#264bdd"/>
-    </marker>
-    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
-      <circle cx="8" cy="8" r=".8" fill="#d7dfe9"/>
-    </pattern>
+    <path id="paper" d="M-54 0L-5-27 54 1 5 29Z"/>
+    <path id="pins" d="M-41 9v7l-9 5m19-7v7l-9 5m19-7v7l-9 5m19-7v7l-9 5"/>
+    <path id="tick" d="M-5 0H5M0-5V5"/>
   </defs>
-  <rect x=".5" y=".5" width="879" height="389" rx="7" fill="#fafbfe" stroke="#cbd3e2"/>
-  <path d="M1 85H879V344H1Z" fill="url(#grid)"/>
-  <path d="M1 84H879M1 345H879" stroke="#cbd3e2"/>
-  <path d="M140 84V310M740 84V310" stroke="#9eabc1" stroke-dasharray="5 5"/>
-  <path d="M440 84V345" stroke="#264bdd" stroke-width="2"/>
-  <path d="M335 83H545" stroke="#264bdd" stroke-width="3"/>
-  <text x="140" y="37" class="name">LLMModel</text>
-  <text x="140" y="61" class="note">LiteLLM</text>
-  <text x="440" y="37" class="name accent">DefaultAgent</text>
-  <text x="440" y="61" class="note">step()</text>
-  <text x="740" y="37" class="name">LocalEnvironment</text>
-  <text x="740" y="61" class="note">subprocess</text>
-  <rect x="135" y="128" width="10" height="54" fill="#dce4ff" stroke="#264bdd"/>
-  <rect x="735" y="230" width="10" height="54" fill="#dce4ff" stroke="#264bdd"/>
-  <path class="line" d="M440 128H146"/>
-  <text x="290" y="117">query(messages)</text>
-  <path class="line reply" d="M145 182H439"/>
-  <text x="290" y="171">message["extra"]["actions"]</text>
-  <path class="line" d="M440 230H734"/>
-  <text x="590" y="219">execute(action)</text>
-  <path class="line reply" d="M735 284H441"/>
-  <text x="590" y="273">output, returncode</text>
-  <path class="line" d="M440 299H490V327H441"/>
-  <text x="300" y="321" class="accent">add_messages(*observations)</text>
-  <text x="440" y="373" class="note">run()  /  finally  /  save(output_path)</text>
+  <rect x=".5" y=".5" width="879" height="347" rx="10" fill="#f8f8f5" stroke="#d9dce4"/>
+  <g stroke="#b2bbd1" stroke-width="1.25">
+    <use href="#tick" x="23" y="23"/><use href="#tick" x="857" y="23"/>
+    <use href="#tick" x="23" y="325"/><use href="#tick" x="857" y="325"/>
+  </g>
+
+  <!-- Message history -->
+  <g class="ink" transform="translate(440 275) scale(.56)">
+    <use href="#paper" y="20" fill="#2546e5"/>
+    <use href="#paper" y="9" fill="#b5c7ff"/>
+    <use href="#paper" y="-2" fill="#e0e8ff"/>
+    <use href="#paper" y="-13" fill="#fff"/>
+    <path d="M-31-14l30 14m-21-19 38 18m-29-23L25-6" stroke="#3152de" stroke-width="3"/>
+  </g>
+
+  <!-- Model -->
+  <g class="ink" transform="translate(128 96)">
+    <g stroke-width="2.5">
+      <use href="#pins"/><use href="#pins" transform="scale(-1 1)"/>
+      <use href="#pins" transform="scale(1 -1)"/><use href="#pins" transform="scale(-1 -1)"/>
+    </g>
+    <path d="M-54-6L0 21 54-6V9L0 36-54 9Z" fill="#99b3ff"/>
+    <path d="M0 21L54-6V9L0 36Z" fill="#2144d5"/>
+    <path d="M-54-6L0-33 54-6 0 21Z" fill="#e1eaff"/>
+    <path d="M-34-12L0-29 34-12V-5L0 12-34-5Z" fill="#779bff"/>
+    <path d="M-34-12L0-29 34-12 0 5Z" fill="#2446e5"/>
+    <path d="M-13-12L0-18 13-12 0-6Z" stroke="#fff"/>
+  </g>
+
+  <!-- Local shell -->
+  <g class="ink" transform="translate(752 95)">
+    <path d="M-50-27L-39-34 51-48V19L40 26-50 40Z" fill="#b1c5ff"/>
+    <path d="M40-41L51-48V19L40 26Z" fill="#7696fa"/>
+    <path d="M-50-27L40-41V26L-50 40Z" fill="#2446e5"/>
+    <g transform="translate(-50 -27) skewY(-8.84)">
+      <path d="M0 0H90V14H0Z" fill="#e3eaff"/>
+      <path d="M9 7h1m6 0h1m6 0h1" stroke-width="3"/>
+      <path d="M17 29L28 39 17 49M36 49H55" stroke="white" stroke-width="4"/>
+    </g>
+  </g>
+
+  <!-- DefaultAgent coordinates both calls and owns the message history. -->
+  <g class="ink" transform="translate(440 91)">
+    <path d="M-55 18V-9l10-5 8 5v27l-9 5Z" fill="#8daaff"/>
+    <path d="M-46-26L-23-41 49-31 26-16Z" fill="#f2f6ff"/>
+    <path d="M26-16L49-31V21L26 37Z" fill="#83a3ff"/>
+    <path d="M-46-26L26-16V37L-46 27Z" fill="#cddcff"/>
+    <g transform="translate(-46 -26) skewY(7.9)">
+      <rect x="7" y="8" width="58" height="35" rx="9" fill="#2446e5"/>
+      <path d="M25 21v9m22-9v9" stroke="#fff" stroke-width="6"/>
+    </g>
+    <path d="M33 1L46-8 56-5V16L43 25 33 22Z" fill="#e2eaff"/>
+    <path d="M33 1L43 4 56-5M43 4V25" fill="#91adff"/>
+    <path d="M43 4L56-5V16L43 25Z" fill="#3256e7"/>
+    <path d="M1-28V-46" stroke-width="3"/>
+    <ellipse cx="1" cy="-28" rx="8" ry="3" fill="#88a9ff"/>
+    <circle cx="1" cy="-49" r="6" fill="#2446e5"/>
+    <circle cx="-1" cy="-51" r="1.5" fill="white" stroke="none"/>
+  </g>
+
+  <!-- Solid arrows are calls, dashed arrows are replies. -->
+  <g class="flow">
+    <path d="M362 75H205m9-6-9 6 9 6M518 75H675m-9-6 9 6-9 6"/>
+    <path d="M205 111H362M675 111H518" stroke-dasharray="5 5"/>
+    <path d="M353 105l9 6-9 6m174-12-9 6 9 6"/>
+  </g>
+  <text x="284" y="60" class="call">query(messages)</text>
+  <text x="596" y="60" class="call">execute(action)</text>
+  <text x="284" y="137" class="detail">工具调用</text>
+  <text x="596" y="137" class="detail">输出和退出码</text>
+
+  <text class="code" x="128" y="174">LLMModel</text>
+  <text class="code" x="440" y="174" style="font-size:21px;fill:#173acb">DefaultAgent</text>
+  <text class="code" x="752" y="174">LocalEnvironment</text>
+  <text x="128" y="201" class="detail">生成命令</text>
+  <text x="440" y="201" class="detail">调度每一轮调用</text>
+  <text x="752" y="201" class="detail">执行本地命令</text>
+
+  <g class="flow">
+    <path d="M390 276H289q-15 0-15-15v-56q0-15 15-15h56m-9-6 9 6-9 6"/>
+    <path d="M535 190h56q15 0 15 15v56q0 15-15 15H490m9-6-9 6 9 6"/>
+  </g>
+  <text x="339" y="260" class="detail">读取历史</text>
+  <text x="541" y="260" class="detail">追加消息</text>
+  <text class="code" x="440" y="323">self.messages</text>
 </svg>

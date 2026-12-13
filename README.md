@@ -36,7 +36,7 @@ cp .env.example .env
 
 ```dotenv
 OPENAI_API_KEY=your_api_key_here
-MSWEA_MODEL_NAME=openai/gpt-4o-mini
+MSWEA_MODEL_NAME=openai/gpt-6.1-sol
 ```
 
 使用 OpenAI 兼容接口时，另设 `OPENAI_API_BASE`。其他服务商的模型名和密钥变量见 [LiteLLM 文档](https://docs.litellm.ai/docs/providers)。
